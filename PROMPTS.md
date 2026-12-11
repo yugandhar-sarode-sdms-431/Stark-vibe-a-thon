@@ -189,4 +189,24 @@ PRIORITY: correct problem understanding > sound approach > fully working app > U
 START NOW with §0.
 ````
 
+**Outcome:** Modified — setup and backend core merged and pushed; all §7 screens written on feat/frontend-core but not yet merged when Prompt 2 arrived; run.sh requires Node 20.19+/22.12+ (Vite 8) instead of 18+; /service/suggest added early to feed the Seat dialog.
+
+## Prompt 2 — Finish the MVP, rebrand to DineSync and push
+
+````text
+Prompt 2 — Finish the MVP and push
+
+No browser or headless testing; verification is only the frontend build, backend type check and ./run.sh starting.
+Brief reasoning, then act. Do not re-plan or rewrite existing code; only complete what is missing.
+1. Append this prompt verbatim to PROMPTS.md (fill in Prompt 1's outcome). Commit everything now and push the current branch (set up git and the remote first if missing) so no work is lost.
+2. One quick check of what exists against Prompt 1 §7 (file list + build). Finish only missing items, in this priority: auth → Book (availability, no double booking) → Service (floor, seat, complete, no-show, waitlist) → My reservations → Dashboard → Reservations list → Tables → Users. If time is short, skip unstarted items after Service.
+3. Branding (text and color tokens only, no layout or logic changes):
+   - Name: SeatWise → DineSync everywhere visible; tagline "Bookings, tables and guests, always in sync."; booking ref prefix DS-.
+   - Colors in index.css: primary #D0212B (hover #A8141D) with white text; sidebar and login brand panel navy #232836 with light text #E5E7EB; page background #F2F3F5. Status colors unchanged.
+4. Make sure ./run.sh starts both apps with seed data; frontend build and backend type check pass. Fix only failures.
+5. Short README: how to run, demo accounts (password 123456), demo flow, known limitations.
+6. Fill in the outcomes in PROMPTS.md, commit, merge everything into main with --no-ff, push main and the branches. Verify with git log origin/main -1 --oneline.
+7. Report in max 6 lines: what works, what was cut, push status.
+````
+
 **Outcome:** _pending_
