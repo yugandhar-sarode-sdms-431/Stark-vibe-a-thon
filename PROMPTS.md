@@ -209,4 +209,4 @@ Brief reasoning, then act. Do not re-plan or rewrite existing code; only complet
 7. Report in max 6 lines: what works, what was cut, push status.
 ````
 
-**Outcome:** _pending_
+**Outcome:** Modified — MVP merged to main; rebranded to DineSync through text and color tokens only (ring, accent, chart and sidebar shades and the favicon retuned to the new red and navy; a design screenshot sent alongside was used only as a color reference); table-sheet walk-in seating now respects the next booking; README added; verified by frontend build, backend type check and ./run.sh.

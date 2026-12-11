@@ -94,7 +94,7 @@ export const reservationsConfig: ResourceConfig<Reservation> = {
   singular: 'reservation',
   titleField: 'guest_name',
   defaultSort: 'date:desc',
-  searchPlaceholder: 'Search name, phone or SW- code',
+  searchPlaceholder: 'Search name, phone or DS- code',
   emptyIcon: ClipboardList,
   readOnly: true,
   fields: [

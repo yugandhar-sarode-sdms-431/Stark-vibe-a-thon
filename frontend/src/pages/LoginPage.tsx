@@ -91,7 +91,7 @@ export default function LoginPage() {
         </form>
 
         <p className="text-center text-sm text-muted-foreground">
-          New to SeatWise?{' '}
+          New to DineSync?{' '}
           <Link to="/register" className="font-medium text-primary underline-offset-4 hover:underline">
             Create an account
           </Link>

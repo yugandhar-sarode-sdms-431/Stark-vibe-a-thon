@@ -10,5 +10,5 @@ if (isEmpty(db)) {
 }
 
 createApp(db).listen(env.port, () => {
-  console.log(`SeatWise API listening on http://localhost:${env.port}`);
+  console.log(`DineSync API listening on http://localhost:${env.port}`);
 });

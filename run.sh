@@ -7,7 +7,7 @@ if ! command -v node >/dev/null 2>&1; then
   exit 1
 fi
 if ! node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>22||(a===22&&b>=12)||(a===20&&b>=19)?0:1)'; then
-  echo "SeatWise needs Node.js 20.19+ or 22.12+ (found $(node -v))." >&2
+  echo "DineSync needs Node.js 20.19+ or 22.12+ (found $(node -v))." >&2
   exit 1
 fi
 
@@ -48,7 +48,7 @@ for _ in $(seq 1 60); do
 done
 
 echo ""
-echo "  SeatWise is running → http://localhost:5173"
+echo "  DineSync is running → http://localhost:5173"
 echo "  Demo login: kundansing@yopmail.com / 123456 (host) · Ctrl+C stops both servers"
 echo ""
 

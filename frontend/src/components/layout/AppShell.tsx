@@ -102,7 +102,7 @@ export function AppShell() {
         <SheetContent side="left" className="w-64 border-sidebar-border bg-sidebar p-0 text-sidebar-foreground">
           <SheetHeader className="sr-only">
             <SheetTitle>Navigation</SheetTitle>
-            <SheetDescription>Go to another SeatWise screen</SheetDescription>
+            <SheetDescription>Go to another DineSync screen</SheetDescription>
           </SheetHeader>
           <SidebarNav items={items} onNavigate={() => setDrawerOpen(false)} />
         </SheetContent>
@@ -117,12 +117,12 @@ export function AppShell() {
             <BreadcrumbList>
               <BreadcrumbItem className="hidden sm:inline-flex">
                 <BreadcrumbLink asChild>
-                  <Link to={user ? homeFor(user.role) : '/'}>SeatWise</Link>
+                  <Link to={user ? homeFor(user.role) : '/'}>DineSync</Link>
                 </BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator className="hidden sm:inline-flex" />
               <BreadcrumbItem>
-                <BreadcrumbPage>{current?.label ?? 'SeatWise'}</BreadcrumbPage>
+                <BreadcrumbPage>{current?.label ?? 'DineSync'}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>

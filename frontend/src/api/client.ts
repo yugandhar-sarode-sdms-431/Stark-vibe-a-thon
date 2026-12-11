@@ -37,7 +37,7 @@ api.interceptors.response.use(
 export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
   if (axios.isAxiosError<ApiErrorBody>(error)) {
     if (error.response?.data?.error) return error.response.data.error
-    if (!error.response) return 'Cannot reach the SeatWise server. Is it running?'
+    if (!error.response) return 'Cannot reach the DineSync server. Is it running?'
   }
   return fallback
 }
