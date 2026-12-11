@@ -118,7 +118,7 @@ export function createWalkIn(db: DB, input: WalkInInput, user: AuthUser, now: No
     source: 'walk_in',
     occasion: 'none',
     special_requests: input.specialRequests ?? null,
-    quoted_wait_min: null,
+    quoted_wait_min: input.quotedWaitMin ?? null,
     seated_at: null,
     completed_at: null,
     created_by: user.id,

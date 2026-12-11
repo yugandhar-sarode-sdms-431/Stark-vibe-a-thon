@@ -1,10 +1,10 @@
-import { RESTAURANT, turnTime } from '../config/restaurant.js';
+import { RESTAURANT, lastSeating, turnTime } from '../config/restaurant.js';
 import type { DB } from '../db/connection.js';
 import type { ReservationRow, TableRow, TableState } from '../db/schema.js';
 import type { AuthUser } from '../middleware/auth.js';
 import { HttpError } from '../middleware/errorHandler.js';
 import type { SuggestQuery } from '../schemas/reservations.js';
-import { loadBlocks, loadTables, overlaps, type Block } from './availability.js';
+import { freeTables, loadBlocks, loadTables, overlaps, type Block, type FitQuery } from './availability.js';
 import { minutesSince, toHHMM, toMin, type Now } from './time.js';
 
 export type FloorStatus = 'available' | 'reserved_soon' | 'occupied' | 'cleaning' | 'out_of_service';
@@ -47,11 +47,65 @@ export function seatProblem(table: TableRow, party: Party, ctx: SeatContext): st
   return clash ? `${table.label} is held for ${clash.label}` : null;
 }
 
-function nextBookingStart(tableId: string, ctx: SeatContext, excludeId?: string): number | null {
-  const starts = ctx.blocks
-    .filter((b) => b.tableId === tableId && b.reservationId !== excludeId && b.start >= ctx.now.min)
-    .map((b) => b.start);
-  return starts.length ? Math.min(...starts) : null;
+const closeMin = (partySize: number) => lastSeating(partySize) + turnTime(partySize);
+
+export const formatSpan = (min: number) =>
+  min < 60 ? `${min}m` : `${Math.floor(min / 60)}h${min % 60 ? ` ${String(min % 60).padStart(2, '0')}m` : ''}`;
+
+export interface Suggestion {
+  id: string;
+  label: string;
+  zone: string;
+  capacity: number;
+  free_until: string | null;
+  free_min: number;
+  assigned: boolean;
+  reason: string;
+}
+
+export function suggestTables(tables: TableRow[], blocks: Block[], q: FitQuery & { assignedId?: string | null }): Suggestion[] {
+  const close = closeMin(q.partySize);
+  return freeTables(tables, blocks, q)
+    .map((t) => {
+      const starts = blocks.filter((b) => b.tableId === t.id && b.reservationId !== q.excludeId && b.start >= q.start).map((b) => b.start);
+      const next = starts.length ? Math.min(...starts) : null;
+      const freeMin = (next ?? close) - q.start;
+      const spare = t.capacity - q.partySize;
+      const fit = spare === 0 ? 'Exact fit' : `${spare} spare seat${spare === 1 ? '' : 's'}`;
+      const free = next === null ? 'free until close' : `free for ${formatSpan(freeMin)}`;
+      return {
+        id: t.id,
+        label: t.label,
+        zone: t.zone,
+        capacity: t.capacity,
+        free_until: next === null ? null : toHHMM(next),
+        free_min: freeMin,
+        assigned: t.id === q.assignedId,
+        reason: `${fit} · ${free} · ${t.zone}`,
+      };
+    })
+    .sort((a, b) => a.capacity - b.capacity || b.free_min - a.free_min);
+}
+
+export function estimateWait(tables: TableRow[], blocks: Block[], partySize: number, now: Now) {
+  const duration = turnTime(partySize);
+  let best: { at: number; table: TableRow } | null = null;
+  for (const t of tables) {
+    if (t.state === 'out_of_service' || t.capacity < partySize) continue;
+    const own = blocks.filter((b) => b.tableId === t.id);
+    const current = own.find((b) => b.start <= now.min && b.end > now.min);
+    const at = current ? current.end : t.state === 'cleaning' ? now.min + RESTAURANT.bufferMin : now.min;
+    if (at > lastSeating(partySize)) continue;
+    if (own.some((b) => b !== current && overlaps(at, at + duration + RESTAURANT.bufferMin, b.start, b.end))) continue;
+    if (!best || at < best.at || (at === best.at && t.capacity < best.table.capacity)) best = { at, table: t };
+  }
+  if (!best) return { minutes: null, tableLabel: null, reason: `No table for ${partySize} frees up in time today` };
+  const minutes = best.at - now.min;
+  return {
+    minutes,
+    tableLabel: best.table.label,
+    reason: minutes === 0 ? `${best.table.label} is free now` : `${best.table.label} frees at about ${toHHMM(best.at)}`,
+  };
 }
 
 export function seatOptions(db: DB, q: SuggestQuery, now: Now) {
@@ -63,22 +117,23 @@ export function seatOptions(db: DB, q: SuggestQuery, now: Now) {
   } else {
     party = { party_size: q.partySize!, duration_min: turnTime(q.partySize!) };
   }
+  const later = !q.reservationId && q.date !== undefined && q.time !== undefined;
   const ctx = seatContext(db, now);
-  const options = loadTables(db)
-    .filter((t) => !seatProblem(t, party, ctx))
-    .map((t) => {
-      const next = nextBookingStart(t.id, ctx, party.id);
-      return {
-        id: t.id,
-        label: t.label,
-        zone: t.zone,
-        capacity: t.capacity,
-        free_until: next === null ? null : toHHMM(next),
-        assigned: t.id === party.table_id,
-      };
-    })
-    .sort((a, b) => Number(b.assigned) - Number(a.assigned) || a.capacity - b.capacity);
-  return { partySize: party.party_size, durationMin: party.duration_min, options };
+  const tables = later
+    ? loadTables(db)
+    : loadTables(db).filter((t) => t.state === 'available' && !ctx.occupied.has(t.id));
+  const ranked = suggestTables(tables, later ? loadBlocks(db, q.date!, now) : ctx.blocks, {
+    partySize: party.party_size,
+    start: later ? toMin(q.time!) : now.min,
+    duration: party.duration_min,
+    excludeId: party.id,
+    assignedId: party.table_id,
+  });
+  return { partySize: party.party_size, durationMin: party.duration_min, suggestions: ranked.slice(0, 3), others: ranked.slice(3) };
+}
+
+export function waitEstimate(db: DB, partySize: number, now: Now) {
+  return estimateWait(loadTables(db), loadBlocks(db, now.date, now), partySize, now);
 }
 
 function floorStatus(table: TableRow, occupied: boolean, next: ReservationRow | null, now: Now): FloorStatus {
@@ -109,6 +164,7 @@ export function getFloor(db: DB, now: Now) {
       ...table,
       status: floorStatus(table, Boolean(current), next, now),
       current: current ? { ...current, minutes_seated: minutesSince(current.seated_at!, now) } : null,
+      freesInMin: current ? current.duration_min + RESTAURANT.bufferMin - minutesSince(current.seated_at!, now) : null,
       next,
       bookings,
     };
