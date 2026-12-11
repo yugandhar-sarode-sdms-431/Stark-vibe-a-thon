@@ -8,7 +8,7 @@ export function Brand({ className, subtitle = true }: { className?: string; subt
         <Armchair className="size-4" aria-hidden="true" />
       </span>
       <span className="leading-tight">
-        <span className="block text-base font-semibold tracking-tight">SeatWise</span>
+        <span className="block text-base font-semibold tracking-tight">DineSync</span>
         {subtitle && <span className="block text-xs opacity-70">Saffron &amp; Sage · Baner</span>}
       </span>
     </div>

@@ -18,9 +18,9 @@ export function AuthLayout({ children }: { children: ReactNode }) {
         </div>
         <div className="relative max-w-lg space-y-8">
           <div className="space-y-3">
-            <h1 className="text-3xl font-semibold tracking-tight text-white">Every table, the right party, right on time.</h1>
+            <h1 className="text-3xl font-semibold tracking-tight text-white">Bookings, tables and guests, always in sync.</h1>
             <p className="text-sm leading-relaxed text-sidebar-foreground/80">
-              Double bookings, paper registers and guessed wait times cost restaurants covers every night. SeatWise keeps reservations,
+              Double bookings, paper registers and guessed wait times cost restaurants covers every night. DineSync keeps reservations,
               walk-ins and the live floor in one calm place.
             </p>
           </div>

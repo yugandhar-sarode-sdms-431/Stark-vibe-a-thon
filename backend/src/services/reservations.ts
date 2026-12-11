@@ -34,7 +34,7 @@ export type NewReservation = Omit<ReservationRow, 'id' | 'ref_code' | 'created_a
 export function newRefCode(db: DB): string {
   const taken = db.prepare('SELECT 1 FROM reservations WHERE ref_code = ?');
   for (;;) {
-    const code = `SW-${Array.from(crypto.randomBytes(4), (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join('')}`;
+    const code = `DS-${Array.from(crypto.randomBytes(4), (b) => REF_ALPHABET[b % REF_ALPHABET.length]).join('')}`;
     if (!taken.get(code)) return code;
   }
 }
