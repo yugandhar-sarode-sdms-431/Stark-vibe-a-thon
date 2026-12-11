@@ -262,3 +262,20 @@ No explanations beyond the list.
 ````
 
 **Outcome:** Modified — rule-based /service/suggest (top 3 plus other free tables, also for a future date and time) and /service/wait-estimate, freesInMin on the floor, Seat dialog suggestion cards, waitlist quote saved to quoted_wait_min, frees-in/overdue line on occupied tiles; the README had no features list, so a Features section was started and an outdated limitation corrected; verified by type check, build and curl.
+
+## Prompt 5 — Final wrap-up (scope frozen)
+
+````text
+Prompt 5 — Final wrap-up (scope frozen)
+
+Brief reasoning, then act. Scope is frozen: no new features, no refactors, no UI changes, no browser testing. Do NOT start, stop or kill any running server and do NOT reset data; the app is in use for review.
+1. Append this prompt verbatim to PROMPTS.md.
+2. On main, run the backend type check and the frontend build. If either fails, fix only that with the smallest possible edit on branch fix/final-checks, then merge and push it in one command.
+3. README final check (edit only what is missing): app name + tagline, problem, solution, features by role including the Smart Seat Assistant (rule-based), stack, how to run (./run.sh, --reset), demo accounts table (password 123456), demo flow in 6 steps, design decisions and trade-offs, AI tools and MCP used (prompts drafted in a Claude chat on Opus, executed in Claude Code with the Context7 MCP, read-only review in Cursor), known limitations.
+4. PROMPTS.md: prompts 1–5 present, numbered and verbatim, each with an outcome line. Never edit prompt text.
+5. Use git ls-files to confirm no .env, *.db, node_modules, dist or design-ref files are committed; remove from tracking only if found.
+6. Commit "docs: final wrap-up", push main, then verify that git status is clean and run git log origin/main -1 --oneline.
+7. Final report (max 10 lines): app name, features, standout feature, how to run, git status, known limitations, demo flow. Then stop.
+````
+
+**Outcome:** Accepted — type check and build passed on main, so no fix branch was needed; README completed with problem, solution, features by role, stack, a 6-step demo flow, design decisions and AI tools; no .env, database, node_modules, dist or design-ref files are tracked; running servers and data were left untouched.
