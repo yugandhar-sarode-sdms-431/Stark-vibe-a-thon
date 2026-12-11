@@ -7,11 +7,13 @@ import { StatusBadge } from '@/components/StatusBadge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet'
-import { OCCASION_META, formatMinutes, formatPhone, hasStarted } from '@/lib/format'
+import { RESTAURANT, turnTime } from '@/config/restaurant'
+import { OCCASION_META, formatMinutes, formatPhone, hasStarted, toMin } from '@/lib/format'
 
 interface TableSheetProps {
   table: FloorTable | null
   waitlist: Reservation[]
+  nowTime: string
   isAdmin: boolean
   actions: ServiceActions
   onClose: () => void
@@ -26,13 +28,17 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-export function TableSheet({ table, waitlist, isAdmin, actions, onClose }: TableSheetProps) {
+export function TableSheet({ table, waitlist, nowTime, isAdmin, actions, onClose }: TableSheetProps) {
   const last = useRef(table)
   if (table) last.current = table
   const t = table ?? last.current
   const canSeat = t?.status === 'available' || t?.status === 'reserved_soon'
-  const fits = waitlist.filter((r) => t && r.party_size <= t.capacity)
   const next = t?.next ?? null
+  const minutesFree = next ? toMin(next.start_time) - toMin(nowTime) : Number.POSITIVE_INFINITY
+  const walkInMax = t
+    ? (Array.from({ length: t.capacity }, (_, i) => t.capacity - i).find((size) => turnTime(size) + RESTAURANT.cleaningBufferMin <= minutesFree) ?? 0)
+    : 0
+  const fits = waitlist.filter((r) => r.party_size <= walkInMax)
 
   const seatWalkIn = async (input: Parameters<ServiceActions['addWalkIn']>[0]) => {
     if (!t) return false
@@ -136,7 +142,20 @@ export function TableSheet({ table, waitlist, isAdmin, actions, onClose }: Table
 
               {canSeat && (
                 <Section title="Seat a walk-in here">
-                  <WalkInForm maxParty={t.capacity} idPrefix={`sheet-${t.id}`} submitLabel={`Seat at ${t.label}`} onSubmit={seatWalkIn} />
+                  {walkInMax > 0 ? (
+                    <>
+                      {next && walkInMax < t.capacity && (
+                        <p className="text-xs text-muted-foreground">
+                          Up to {walkInMax} guests can sit here before the {next.start_time} booking.
+                        </p>
+                      )}
+                      <WalkInForm maxParty={walkInMax} idPrefix={`sheet-${t.id}`} submitLabel={`Seat at ${t.label}`} onSubmit={seatWalkIn} />
+                    </>
+                  ) : (
+                    <p className="text-sm text-muted-foreground">
+                      Held for the {next?.start_time} booking, so there is no time to seat a walk-in here. Add them to the waitlist instead.
+                    </p>
+                  )}
                 </Section>
               )}
 

@@ -180,7 +180,7 @@ export default function ServicePage() {
         </Tabs>
       )}
 
-      <TableSheet table={selected} waitlist={floor.waitlist} isAdmin={user?.role === 'admin'} actions={actions} onClose={() => setSelectedId(null)} />
+      <TableSheet table={selected} waitlist={floor.waitlist} nowTime={floor.now.time} isAdmin={user?.role === 'admin'} actions={actions} onClose={() => setSelectedId(null)} />
       {dialogs}
     </div>
   )
