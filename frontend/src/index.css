@@ -69,7 +69,7 @@
   --input: #e7e5e4;
   --ring: #c2410c;
   --chart-1: #c2410c;
-  --chart-2: #fdba74;
+  --chart-2: #fb923c;
   --chart-3: #78716c;
   --chart-4: #d6d3d1;
   --chart-5: #9a3412;
@@ -100,4 +100,19 @@
   --normal-text: var(--popover-foreground);
   --normal-border: var(--border);
   --border-radius: var(--radius);
+}
+
+@layer components {
+  .meter {
+    @apply block h-2 w-full appearance-none overflow-hidden rounded-full border-0 bg-muted;
+  }
+  .meter::-webkit-meter-bar {
+    @apply h-2 rounded-full border-0 bg-muted;
+  }
+  .meter::-webkit-meter-optimum-value {
+    @apply rounded-full bg-primary;
+  }
+  .meter::-moz-meter-bar {
+    @apply rounded-full bg-primary;
+  }
 }
