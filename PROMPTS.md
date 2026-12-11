@@ -210,3 +210,55 @@ Brief reasoning, then act. Do not re-plan or rewrite existing code; only complet
 ````
 
 **Outcome:** Modified — MVP merged to main; rebranded to DineSync through text and color tokens only (ring, accent, chart and sidebar shades and the favicon retuned to the new red and navy; a design screenshot sent alongside was used only as a color reference); table-sheet walk-in seating now respects the next booking; README added; verified by frontend build, backend type check and ./run.sh.
+
+## Prompt 3 — Parallel code review (Cursor, read-only)
+
+````text
+Prompt 3 — Parallel code review (Cursor, read-only)
+Read-only review. Do NOT edit files, run git or start servers; another agent is working in this repo.
+List real bugs only (file:line, issue, fix — one line each), max 10, most severe first. Check:
+1. Every backend route enforces auth, the correct role (customer/host/admin) and ownership of customer reservations.
+2. Double booking: availability, create and seat use the overlap rule [start, start+duration+buffer) inside a transaction.
+3. Status transitions only: waiting→seated|cancelled, booked→seated|cancelled|no_show, seated→completed; anything else returns 409.
+4. Password hashes never returned; generic login error; zod on every input; errors shaped {error, details}.
+5. Frontend: 401 redirects to login; role-protected routes; mismatched API paths or params between frontend/src/api and backend routes.
+No explanations beyond the list.
+````
+
+**Outcome:** Accepted — run by a separate agent in Cursor Ask mode as a read-only review; logged here from Prompt 4; it changed no files.
+
+## Prompt 4 — Smart Seat Assistant (rule-based)
+
+````text
+Prompt 4 — Smart Seat Assistant (quick, rule-based)
+
+Brief reasoning, then act. No browser or headless testing; verify only with the backend type check, frontend build and curl. Touch only the files needed.
+1. Append to PROMPTS.md, verbatim and numbered: Prompt 3 (text at the end of this prompt; it was run in Cursor Ask mode as a read-only review) and this Prompt 4.
+2. Branch feat/smart-seating from main.
+3. backend/src/services/seating.ts (pure functions; reuse the existing availability/overlap helpers):
+   - suggestTables(partySize, date, time) → top 3 fitting free tables, ranked by fewest wasted seats, then most free minutes before that table's next booking; each with one reason line, e.g. "Exact fit · free for 2h 10m · Window".
+   - estimateWait(partySize) → {minutes, tableLabel, reason}: the earliest time a fitting table frees (seated_at + duration + buffer) with enough free time before its next booking.
+   - Routes (host/admin, zod): GET /api/service/suggest and GET /api/service/wait-estimate. Add freesInMin to occupied tables in GET /api/service/floor.
+4. Frontend:
+   - Seat dialog: top 3 as selectable cards with reasons, best preselected, labelled "Smart suggestions (rule-based)"; other free tables listed below.
+   - Waitlist add form: show the wait quote for the entered party size; save it to quoted_wait_min.
+   - Occupied floor tiles: "frees in ~X min" (amber if overdue).
+5. Verify: type check, build, and curl both endpoints logged in as kundansing@yopmail.com. Fix only failures. Add one line about this feature to the README features list.
+6. Run `date`. If it is before 17:52 and the checks pass: fill in the outcomes, commit, then merge and push in one command:
+   git checkout main && git merge --no-ff feat/smart-seating -m "merge: feat/smart-seating" && git push origin feat/smart-seating main && git log origin/main -1 --oneline
+   Otherwise push only the branch and leave main unchanged.
+7. Report in max 4 lines.
+
+Prompt 3 (for the log; run in Cursor):
+Prompt 3 — Parallel code review (Cursor, read-only)
+Read-only review. Do NOT edit files, run git or start servers; another agent is working in this repo.
+List real bugs only (file:line, issue, fix — one line each), max 10, most severe first. Check:
+1. Every backend route enforces auth, the correct role (customer/host/admin) and ownership of customer reservations.
+2. Double booking: availability, create and seat use the overlap rule [start, start+duration+buffer) inside a transaction.
+3. Status transitions only: waiting→seated|cancelled, booked→seated|cancelled|no_show, seated→completed; anything else returns 409.
+4. Password hashes never returned; generic login error; zod on every input; errors shaped {error, details}.
+5. Frontend: 401 redirects to login; role-protected routes; mismatched API paths or params between frontend/src/api and backend routes.
+No explanations beyond the list.
+````
+
+**Outcome:** Modified — rule-based /service/suggest (top 3 plus other free tables, also for a future date and time) and /service/wait-estimate, freesInMin on the floor, Seat dialog suggestion cards, waitlist quote saved to quoted_wait_min, frees-in/overdue line on occupied tiles; the README had no features list, so a Features section was started and an outdated limitation corrected; verified by type check, build and curl.
