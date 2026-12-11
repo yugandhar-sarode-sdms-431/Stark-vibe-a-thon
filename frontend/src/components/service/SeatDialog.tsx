@@ -1,4 +1,4 @@
-import { Armchair, TriangleAlert } from 'lucide-react'
+import { Armchair, Sparkles, TriangleAlert } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { errorMessage } from '@/api/client'
 import { reservationsApi, serviceApi } from '@/api/resources'
@@ -16,6 +16,12 @@ interface SeatDialogProps {
   onClose: () => void
   onSeated: () => void
 }
+
+const optionClass = (selected: boolean) =>
+  cn(
+    'rounded-lg border bg-card text-left transition-colors outline-none hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50',
+    selected && 'border-primary bg-accent',
+  )
 
 export function SeatDialog({ reservation, onClose, onSeated }: SeatDialogProps) {
   const [options, setOptions] = useState<SeatOptions | null>(null)
@@ -37,7 +43,7 @@ export function SeatDialog({ reservation, onClose, onSeated }: SeatDialogProps) 
       .then((data) => {
         if (!active) return
         setOptions(data)
-        setChoice(data.options[0]?.id ?? null)
+        setChoice(data.suggestions[0]?.id ?? null)
       })
       .catch((err) => active && setError(errorMessage(err)))
     return () => {
@@ -45,7 +51,8 @@ export function SeatDialog({ reservation, onClose, onSeated }: SeatDialogProps) 
     }
   }, [reservation])
 
-  const chosen = options?.options.find((o) => o.id === choice)
+  const all = options ? [...options.suggestions, ...options.others] : []
+  const chosen = all.find((o) => o.id === choice)
 
   const seat = async () => {
     if (!reservation || !chosen) return
@@ -65,7 +72,7 @@ export function SeatDialog({ reservation, onClose, onSeated }: SeatDialogProps) 
           <DialogTitle>Seat {party?.guest_name}</DialogTitle>
           <DialogDescription>
             Party of {party?.party_size}
-            {options && ` · needs a table for about ${formatMinutes(options.durationMin)}`}. Showing free tables that fit.
+            {options && ` · needs a table for about ${formatMinutes(options.durationMin)}`}. Only free tables that fit are shown.
           </DialogDescription>
         </DialogHeader>
 
@@ -77,37 +84,66 @@ export function SeatDialog({ reservation, onClose, onSeated }: SeatDialogProps) 
               <Skeleton key={i} className="h-16 w-full rounded-lg" />
             ))}
           </div>
-        ) : options.options.length === 0 ? (
+        ) : all.length === 0 ? (
           <EmptyState
             icon={Armchair}
             title="No table fits right now"
             message="Every free table is too small or held for an upcoming booking. Keep the party on the waitlist."
           />
         ) : (
-          <div role="radiogroup" aria-label="Free tables" className="grid max-h-80 gap-2 overflow-y-auto pr-1">
-            {options.options.map((o) => (
-              <button
-                key={o.id}
-                type="button"
-                role="radio"
-                aria-checked={choice === o.id}
-                onClick={() => setChoice(o.id)}
-                className={cn(
-                  'flex items-center justify-between gap-3 rounded-lg border bg-card p-3 text-left transition-colors outline-none hover:border-primary/60 focus-visible:ring-3 focus-visible:ring-ring/50',
-                  choice === o.id && 'border-primary bg-accent',
-                )}
-              >
-                <span>
-                  <span className="block text-sm font-semibold">
-                    {o.label} <span className="font-normal text-muted-foreground">· {o.zone}</span>
-                  </span>
-                  <span className="block text-xs text-muted-foreground">
-                    {o.capacity} seats · {o.free_until ? `free until ${o.free_until}` : 'free for the rest of today'}
-                  </span>
-                </span>
-                {o.assigned && <Badge variant="secondary">Booked table</Badge>}
-              </button>
-            ))}
+          <div className="max-h-96 space-y-4 overflow-y-auto pr-1">
+            <section className="space-y-2" aria-labelledby="smart-suggestions">
+              <h3 id="smart-suggestions" className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+                <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
+                Smart suggestions (rule-based)
+              </h3>
+              <div role="radiogroup" aria-labelledby="smart-suggestions" className="grid gap-2">
+                {options.suggestions.map((o, index) => (
+                  <button
+                    key={o.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={choice === o.id}
+                    onClick={() => setChoice(o.id)}
+                    className={cn(optionClass(choice === o.id), 'flex items-start justify-between gap-3 p-3')}
+                  >
+                    <span className="min-w-0">
+                      <span className="block text-sm font-semibold">
+                        {o.label} <span className="font-normal text-muted-foreground">· {o.capacity} seats</span>
+                      </span>
+                      <span className="block text-xs text-muted-foreground">{o.reason}</span>
+                    </span>
+                    <span className="flex shrink-0 flex-col items-end gap-1">
+                      {index === 0 && <Badge>Best match</Badge>}
+                      {o.assigned && <Badge variant="secondary">Booked table</Badge>}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </section>
+            {options.others.length > 0 && (
+              <section className="space-y-2" aria-labelledby="other-tables">
+                <h3 id="other-tables" className="text-xs font-semibold text-muted-foreground">
+                  Other free tables
+                </h3>
+                <div role="radiogroup" aria-labelledby="other-tables" className="flex flex-wrap gap-2">
+                  {options.others.map((o) => (
+                    <button
+                      key={o.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={choice === o.id}
+                      aria-label={`${o.label}, ${o.reason}`}
+                      title={o.reason}
+                      onClick={() => setChoice(o.id)}
+                      className={cn(optionClass(choice === o.id), 'px-3 py-1.5 text-sm font-medium')}
+                    >
+                      {o.label} · {o.capacity}
+                    </button>
+                  ))}
+                </div>
+              </section>
+            )}
           </div>
         )}
 

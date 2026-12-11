@@ -10,6 +10,12 @@ const ZONES: Zone[] = ['Window', 'Main Hall', 'Patio', 'Private']
 const tileSize = (capacity: number) =>
   capacity <= 2 ? 'min-h-28' : capacity <= 4 ? 'min-h-32' : capacity <= 6 ? 'col-span-2 min-h-32' : 'col-span-2 min-h-36'
 
+function freesText(table: FloorTable) {
+  if (!table.current || table.freesInMin === null) return null
+  const over = table.current.minutes_seated - table.current.duration_min
+  return over > 0 ? { text: `Overdue ~${over} min`, overdue: true } : { text: `Frees in ~${table.freesInMin} min`, overdue: false }
+}
+
 export function tileInfo(table: FloorTable) {
   if (table.current) {
     return `${surname(table.current.guest_name)} · ${table.current.party_size} · seated ${formatMinutes(table.current.minutes_seated)}`
@@ -33,11 +39,12 @@ function SeatDots({ capacity, filled, dotClass }: { capacity: number; filled: nu
 function TableTile({ table, onSelect }: { table: FloorTable; onSelect: (table: FloorTable) => void }) {
   const meta = statusMeta(table.status)
   const info = tileInfo(table)
+  const frees = freesText(table)
   return (
     <button
       type="button"
       onClick={() => onSelect(table)}
-      aria-label={`${table.label}, ${table.capacity} seats, ${meta.label}. ${info}`}
+      aria-label={`${table.label}, ${table.capacity} seats, ${meta.label}. ${info}${frees ? `. ${frees.text}` : ''}`}
       className={cn(
         'flex flex-col justify-between gap-2 rounded-lg border p-3 text-left shadow-xs transition-colors outline-none focus-visible:ring-3 focus-visible:ring-ring/50',
         meta.tile,
@@ -56,6 +63,9 @@ function TableTile({ table, onSelect }: { table: FloorTable; onSelect: (table: F
       </span>
       <SeatDots capacity={table.capacity} filled={table.current?.party_size ?? 0} dotClass={meta.dot} />
       <span className="truncate text-xs font-medium text-foreground/80">{info}</span>
+      {frees && (
+        <span className={cn('-mt-1.5 text-xs font-medium', frees.overdue ? statusMeta('late').iconClass : 'text-muted-foreground')}>{frees.text}</span>
+      )}
     </button>
   )
 }

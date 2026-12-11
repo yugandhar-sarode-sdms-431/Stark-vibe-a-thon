@@ -20,7 +20,7 @@ export function WaitlistPanel({ waitlist, maxParty, actions, idPrefix }: Waitlis
     <div className="space-y-4">
       <div className="rounded-lg border bg-muted/50 p-3">
         <p className="mb-2 text-sm font-semibold">Add a walk-in</p>
-        <WalkInForm maxParty={maxParty} idPrefix={idPrefix} submitLabel="Add to waitlist" onSubmit={actions.addWalkIn} />
+        <WalkInForm maxParty={maxParty} idPrefix={idPrefix} submitLabel="Add to waitlist" quote onSubmit={actions.addWalkIn} />
       </div>
       {waitlist.length === 0 ? (
         <EmptyState icon={Hourglass} title="No one is waiting" message="Walk-ins you add appear here in arrival order." />

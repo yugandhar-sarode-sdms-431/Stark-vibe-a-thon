@@ -18,6 +18,7 @@ export const walkInSchema = z.object({
   guestName: nameSchema,
   guestPhone: phoneSchema,
   specialRequests: requestsSchema,
+  quotedWaitMin: optional(z.coerce.number().int().min(0).max(600)),
 });
 
 export const statusSchema = z.object({
@@ -28,8 +29,15 @@ export const statusSchema = z.object({
 export const availabilityQuery = z.object({ date: dateSchema, partySize: partySizeSchema });
 
 export const suggestQuery = z
-  .object({ partySize: optional(partySizeSchema), reservationId: optional(z.string().max(64)) })
+  .object({
+    partySize: optional(partySizeSchema),
+    reservationId: optional(z.string().max(64)),
+    date: optional(dateSchema),
+    time: optional(timeSchema),
+  })
   .refine((q) => q.partySize !== undefined || q.reservationId !== undefined, 'Give a party size or a reservation');
+
+export const waitQuery = z.object({ partySize: partySizeSchema });
 
 export type BookingInput = z.infer<typeof bookingSchema>;
 export type WalkInInput = z.infer<typeof walkInSchema>;

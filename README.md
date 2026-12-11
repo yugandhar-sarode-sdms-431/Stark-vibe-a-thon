@@ -4,6 +4,10 @@ Bookings, tables and guests, always in sync.
 
 DineSync handles reservations and live seating for Saffron & Sage, a fictional restaurant in Baner, Pune. Guests book online, hosts run the floor and the waitlist, and admins manage tables and staff roles. All data is synthetic, and the app runs fully offline with no API keys.
 
+## Features
+
+- **Smart Seat Assistant (rule-based):** the Seat dialog ranks the 3 best free tables (fewest spare seats, then the most free time before the next booking) with a reason for each, the waitlist form quotes a wait based on when a fitting table frees up, and occupied tiles show when they free up.
+
 ## Run it
 
 You need Node.js 20.19+ or 22.12+ and npm.
@@ -44,7 +48,7 @@ Every password is `123456`. The login page also has one-click buttons for the ad
 ## Known limitations
 
 - There is only one restaurant. Opening hours, turn times and the cleaning buffer are fixed in code, and times are local with no time-zone handling.
-- Tables are assigned automatically to the smallest free table that fits. There are no smart seating suggestions and no combining of tables yet.
+- New bookings still get the smallest free table that fits; the rule-based suggestions apply when seating. Tables can't be combined yet.
 - There are no automated tests yet.
 - The floor and dashboard refresh by polling every 30 to 60 seconds instead of receiving live updates.
 - There are no email or SMS confirmations, deposits or payments.

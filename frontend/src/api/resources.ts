@@ -11,6 +11,7 @@ import type {
   StatusChange,
   TableState,
   User,
+  WaitEstimate,
   WalkInInput,
 } from './types'
 
@@ -36,6 +37,7 @@ export const reservationsApi = {
 export const serviceApi = {
   floor: () => api.get<Floor>('/service/floor').then((r) => r.data),
   seatOptions: (reservationId: string) => api.get<SeatOptions>('/service/suggest', { params: { reservationId } }).then((r) => r.data),
+  waitEstimate: (partySize: number) => api.get<WaitEstimate>('/service/wait-estimate', { params: { partySize } }).then((r) => r.data),
   dashboard: () => api.get<Dashboard>('/dashboard').then((r) => r.data),
   setTableState: (id: string, state: TableState) => api.patch<DiningTable>(`/tables/${id}/state`, { state }).then((r) => r.data),
 }

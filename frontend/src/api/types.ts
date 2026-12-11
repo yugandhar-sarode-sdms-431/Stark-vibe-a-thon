@@ -56,6 +56,7 @@ export interface DiningTable {
 export interface FloorTable extends DiningTable {
   status: FloorStatus
   current: (Reservation & { minutes_seated: number }) | null
+  freesInMin: number | null
   next: Reservation | null
   bookings: Reservation[]
 }
@@ -79,13 +80,22 @@ export interface SeatOption {
   zone: Zone
   capacity: number
   free_until: string | null
+  free_min: number
   assigned: boolean
+  reason: string
 }
 
 export interface SeatOptions {
   partySize: number
   durationMin: number
-  options: SeatOption[]
+  suggestions: SeatOption[]
+  others: SeatOption[]
+}
+
+export interface WaitEstimate {
+  minutes: number | null
+  tableLabel: string | null
+  reason: string
 }
 
 export interface Dashboard {
@@ -124,6 +134,7 @@ export interface WalkInInput {
   partySize: number
   guestName: string
   guestPhone: string
+  quotedWaitMin?: number | null
 }
 
 export type StatusChange = 'seated' | 'completed' | 'cancelled' | 'no_show'
